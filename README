@@ -1,28 +1,62 @@
 Target: EARTH!
 
-A game for the Commodore PET and Commodore 64.
+A game for the Commodore PET.
+
 
 OVERVIEW
 --------
-The player moves a weapons base left and right at the bottom of the screen, and fires various weapons
-at the enemy.  Enemies and weapons drop from the sky to attack the base. "The stack" (atmospheric shields)
-is in the upper half of the screen and protects the base... for a while.
-Energy budget can be directed to offense, defense, or repair.
+The player moves a base left and right at the bottom of the screen, and fires various weapons at
+enemies, which drop from the sky to attack the base.  "The stack" (atmospheric shields) is in the
+upper half of the screen and protects the base... for a while.  Offense and defense require energy,
+which is limited by the base's overall energy bank.  
 
 
 DETAILS
 -------
 
+Story:
+    * "Command, the base handles better than ever!  Thanks for the upgrade."
+        "You're one of our best jockeys; we gotta keep you ready for action."
+      "Damn straight.  I can use some more cluster bombs, and my side-shooter's out."
+        "Copy that.  We'll see what we can do.  Chicago is in dire straits right now so it might
+         take some time.  But we'll get it done."
+      "Thanks, Command."
+        "Are you ready for the next wave?  They'll be there soon."
+      "I was born ready."
+        "Good to hear, because they've got some upgrades of their own."
+      That hardly seems fair.  "Like what?"
+        "Some sort of phase warp munition, according to early intel.  They fade in and out as they fly."
+      "That doesn't sound very sporting."
+        "Haha, it's not.  You gotta shoot it while it's in "our reality" to kill it.  Also, they've
+         deployed some sort of drilling machine that can punch holes in your shields.  Watch out for those."
+      "Wonderful.  Is that all?"
+        "No, there's more.  They've got a --- <crash> --- WHAT THE HELL WAS THAT?"
+      "Command?  Command?  Are you still there?  What happened?"
+      <silence>
+      Hope that was just a comms malfunction.  I better get the stack ready.
+      Here we go! The next wave is here. Damn, Command wasn't kidding; there's a LOT of them.
+      A whole lot of them...  and...  OH MY GOD
+      
+    * In the game, at some point Command doesn't respond anymore.
+    
 Base:
     * 3x2 grid: 3 gray squares below a wire frame gun
 
 Offense:
     * base fires multiple types of weapons
-        * simple missles
+        * missles
+            * simple and common
+        * quark bomb
+            * very powerful; destroys everything including shields
         * heavy bombs
         * smart bombs
+            * homes in on enemy warheads
         * repair droids
+            * fixes holes in shields from below
+            * takes time to reach shields; vulnerable to attack
     * side-shooting missiles are a reward from the DoD
+    * requires energy to launch
+    * game starts with just simple missiles
     
 Defense:
     * multiple layers of shields with different strengths and weaknesses
@@ -30,12 +64,49 @@ Defense:
         * high-energy, high-strength
         * self-healing
         * etc.
-
+    * requires energy to maintain and repair
+    * an isolated (single-block) of shield will fall
+    * game starts with just a simple shield
+    
 Enemies:
     * variety of enemies and weapons
-        * simple missles
+        * missles
+            * simple and common
         * drillbots
-        * drop and crawl (roll effect!)
-        * heavy bombs
-        
-        
+            * drills hole in shields
+        * crawlers
+            * with sweet rolling effect!
+            * their purpose is to fall through a shield hole and keep rolling while on the ground
+        * cluster bombs
+            * split into multiple warheads
+        * lightning rod - mostly an excuse for a nice lightning effect
+            * can be redirected to recharge energy bank
+        * phase bombs
+            * consider duty cycling for fading in-out effects
+            * dangerous because they can "phase out" as they pass through shields
+    * some enemies add energy to the bank        
+    
+Energy bank:
+    * replenished with good performance
+
+Status bar:
+    * shows energy level and inventory
+    * might show a chiron on part of the screen
+    
+General:
+    * Earth is under attack by aliens and has been mostly destroyed.  What else is new.
+    * The aliens fight to the death, no matter the odds.
+    * A few cities are left intact and use the "BASE" for offense and defense.
+    * The "BASE" is the most technologically advanced fighting system ever developed, and is
+      very expensive.
+    * Energy and upgrades are even more expensive, so the Dod ("Central Command") provides them
+      only for proven performers.
+    * Energy arrives quickly, upgrades (side shooters) arrive slowly.
+    * Might have a boss enemy.
+    * Might have a chiron on the bottom line with messages from DoD.
+    * Player advances from Apprentice to Master, with each promotion providing rewards.
+    * Rewards also arrive based on performance.
+    * Difficulty levels: easy, medium, hard, very hard, stupid hard, metaphysically impossible
+    * Does the base have momentum?
+    * Consider a skyline for the city that can get destroyed.
+   
