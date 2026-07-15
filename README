@@ -1,0 +1,41 @@
+Target: EARTH!
+
+A game for the Commodore PET and Commodore 64.
+
+OVERVIEW
+--------
+The player moves a weapons base left and right at the bottom of the screen, and fires various weapons
+at the enemy.  Enemies and weapons drop from the sky to attack the base. "The stack" (atmospheric shields)
+is in the upper half of the screen and protects the base... for a while.
+Energy budget can be directed to offense, defense, or repair.
+
+
+DETAILS
+-------
+
+Base:
+    * 3x2 grid: 3 gray squares below a wire frame gun
+
+Offense:
+    * base fires multiple types of weapons
+        * simple missles
+        * heavy bombs
+        * smart bombs
+        * repair droids
+    * side-shooting missiles are a reward from the DoD
+    
+Defense:
+    * multiple layers of shields with different strengths and weaknesses
+        * low-energy, low-strength
+        * high-energy, high-strength
+        * self-healing
+        * etc.
+
+Enemies:
+    * variety of enemies and weapons
+        * simple missles
+        * drillbots
+        * drop and crawl (roll effect!)
+        * heavy bombs
+        
+        
