@@ -53,7 +53,7 @@ for %%o in (*.o) do (
 )
 
 :: Run the linker
-%TOOLCHAIN_DIR%\ld65 -C %CONFIG_FILE% -Ln %LABEL_FILE% --dbgfile %DEBUG_FILE% -o %PROJECT_EXE% %OBJECT_FILES%
+%TOOLCHAIN_DIR%\ld65 -C %CONFIG_FILE% -Ln %LABEL_FILE% -m %PROJECT_NAME%.map --dbgfile %DEBUG_FILE% -o %PROJECT_EXE% %OBJECT_FILES%
 
 if %errorlevel% neq 0 (
     echo [ERROR] Linking failed!
