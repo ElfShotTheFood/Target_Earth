@@ -1,51 +1,93 @@
-;=================================================================================================
+;=====================================================================================================================
 ; target_earth.asm
-;-------------------------------------------------------------------------------------------------
+;---------------------------------------------------------------------------------------------------------------------
 ; (c) 2026 Brad Johnson - NWFC Heavy Industries
-;=================================================================================================
+;=====================================================================================================================
 
 .setcpu "6502"
 
-;.import custom_routine
-;.export global_var
+.export splash_screen
+
 SCREEN = $8000
 
+;---------------------------------------------------------------------------------------------------------------------
+; LOAD ADDRESS
+;---------------------------------------------------------------------------------------------------------------------
 .segment "LOADADDR"
 
-                    .word $0401         ; Tells the PET to load this program at $0401
+                        .word $0401             ; Tells the PET to load this program at $0401
 
-;-------------------------------------------------------------------------------------------------
-; STARTUP SEGMENT
-; Contains code that is the equivalent of: 10 SYS 1038
-;-------------------------------------------------------------------------------------------------
-.segment "STARTUP"
+;---------------------------------------------------------------------------------------------------------------------
+; VARIABLES
+;---------------------------------------------------------------------------------------------------------------------
+.segment "ZEROPAGE"
 
-                    .word next_line     ; Pointer to the next BASIC line (little-endian)
-                    .word 10            ; BASIC Line Number (10)
-                    .byte $9E           ; BASIC Token for "SYS"
+main_state_ptr:         .RES 2                  ; Current state of the game = ptr to current state handler.
+update_frame_size:      .RES 1                  ; Number of bytes in the update frame routine.
 
-                    .byte " 1038"       ; The text string representation of the target address:
-                                        ; " 1038" $0401 + 13 bytes of BASIC header = 1038 ($040E)
-                                        ; where "main_start" lives.
+;---------------------------------------------------------------------------------------------------------------------
+; ENTRY POINT
+;---------------------------------------------------------------------------------------------------------------------
+.segment "ENTRY_POINT"                          ; Entry point for the program.
+
+                        .WORD next_line         ; Pointer to the next BASIC line (little-endian)
+                        .WORD 10                ; BASIC Line Number (10)
+                        .BYTE $9E               ; BASIC Token for "SYS"
+
+                        .BYTE " 1038"           ; The text string representation of the target address:
+                                                ; " 1038" $0401 + 13 bytes of BASIC header = 1038 ($040E)
+                                                ; where "main_start" lives.
     
-                    .byte $00           ; End of this BASIC line
-next_line:          .word $0000         ; $0000 marks the absolute end of the BASIC program
+                        .BYTE $00               ; End of this BASIC line
+next_line:              .WORD $0000             ; $0000 marks the absolute end of the BASIC program
 
-;-------------------------------------------------------------------------------------------------
-; CODE SEGMENT
-; This is the actual program, starting exactly at memory address 1038 / $040E
-;-------------------------------------------------------------------------------------------------
-.segment "CODE"
-initialization:     NOP
 
-                    JSR temp_routine
+;---------------------------------------------------------------------------------------------------------------------
+; INITIALIZATION
+;---------------------------------------------------------------------------------------------------------------------
+initialization:         LDA #>main_jump_table   ; Load the high byte of the main jump table address.
+                        STA main_state_ptr+1    ; Store it in the high byte of the main state pointer.
 
-service_loop:       ; Main service loop code
+                        LDA #<splash_screen_state ; Set the current state to the address of the splash screen handler.
+                        STA main_state_ptr      ;
 
-wait_vblank_begin:  ; Wait for VBLANK begin
 
-render_changes:     ; Render changes to the screen.
+;---------------------------------------------------------------------------------------------------------------------
+; SERVICE LOOP
+;---------------------------------------------------------------------------------------------------------------------
+.segment "CODE"                                 ; Generic code segment.
 
-wait_vblank_end:    ; Wait for VBLANK end
+service_loop:           LDA #0                  ; Initialize update_frame_size to 0 (the beginning of the
+                        STA update_frame_size   ;    update_frame routine).
 
-                    JMP service_loop    ; Go do another frame.
+                        JMP (main_state_ptr)    ; Jump to the current main state handler.
+
+wait_vblank_begin:      ; Wait for VBLANK begin
+
+                        LDA #$20                ; Add an RTS instruction to the end of the update frame routine.
+                        STA update_frame_size   ;
+                        JSR update_frame        ; Update the video frame.
+
+wait_vblank_end:        ; Wait for VBLANK end
+
+                        JMP service_loop        ; Next frame.
+
+
+;---------------------------------------------------------------------------------------------------------------------
+; SPLASH SCREEN STATE HANDLER
+;---------------------------------------------------------------------------------------------------------------------
+splash_screen:          NOP
+                        NOP
+                        JMP service_loop        ; Return to the service loop.
+
+;---------------------------------------------------------------------------------------------------------------------
+; UPDATE_FRAME
+;---------------------------------------------------------------------------------------------------------------------
+.segment "UPDATE_FRAME"                         ; Because a single byte is used to keep track of the size of the
+                                                ;    update_frame routine, keep the routine itself in its own
+                                                ;    page-aligned segment.
+update_frame:           .RES $100
+
+.segment "JUMP_TABLES"                          ; Jump tables for the various game states.
+main_jump_table:
+splash_screen_state:    JMP splash_screen       ; Splash screen state handler.
