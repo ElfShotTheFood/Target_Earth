@@ -88,6 +88,6 @@ splash_screen:          NOP
                                                 ;    page-aligned segment.
 update_frame:           .RES $100
 
-.segment "JUMP_TABLES"                          ; Jump tables for the various game states.
+.segment "JUMP_TABLES"                          ; Generic code segment.
 main_jump_table:
 splash_screen_state:    JMP splash_screen       ; Splash screen state handler.
