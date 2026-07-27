@@ -31,22 +31,22 @@ update_frame_size:      .RES 1                  ; Number of bytes in the update 
 .segment "ENTRY_POINT"                          ; Entry point for the program.
 
                         .WORD next_line         ; Pointer to the next BASIC line (little-endian)
-                        .WORD 10                ; BASIC Line Number (10)
+                        .WORD 10                ; BASIC Line Number
                         .BYTE $9E               ; BASIC Token for "SYS"
 
                         .BYTE " 1038"           ; The text string representation of the target address:
                                                 ; " 1038" $0401 + 13 bytes of BASIC header = 1038 ($040E)
                                                 ; where "main_start" lives.
     
-                        .BYTE $00               ; End of this BASIC line
-next_line:              .WORD $0000             ; $0000 marks the absolute end of the BASIC program
+                        .BYTE $00               ; Marks the end of this BASIC line
+next_line:              .WORD $0000             ; Marks the absolute end of the BASIC program
 
 
 ;---------------------------------------------------------------------------------------------------------------------
 ; INITIALIZATION
 ;---------------------------------------------------------------------------------------------------------------------
-initialization:         LDA #>main_jump_table   ; Load the high byte of the main jump table address.
-                        STA main_state_ptr+1    ; Store it in the high byte of the main state pointer.
+initialization:         LDA #>main_jump_table   ; Initialize the high byte of the main state ptr to the high byte of 
+                        STA main_state_ptr+1    ;    the main jump table address.  We only have to do this ONCE.
 
                         LDA #<splash_screen_state ; Set the current state to the address of the splash screen handler.
                         STA main_state_ptr      ;
@@ -89,5 +89,8 @@ splash_screen:          NOP
 update_frame:           .RES $100
 
 .segment "JUMP_TABLES"                          ; Generic code segment.
+;---------------------------------------------------------------------------------------------------------------------
+; Tables are accessed via a segmented trampoline.
+;---------------------------------------------------------------------------------------------------------------------
 main_jump_table:
 splash_screen_state:    JMP splash_screen       ; Splash screen state handler.
