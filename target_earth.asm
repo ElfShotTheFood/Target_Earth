@@ -24,6 +24,7 @@ SCREEN = $8000
 
 main_state_ptr:         .RES 2                  ; Current state of the game = ptr to current state handler.
 update_frame_size:      .RES 1                  ; Number of bytes in the update frame routine.
+temp_ptr:               .RES 2                  ; Temporary pointer; no guarantees about lifetime.
 
 ;---------------------------------------------------------------------------------------------------------------------
 ; ENTRY POINT
@@ -45,12 +46,17 @@ next_line:              .WORD $0000             ; Marks the absolute end of the 
 ;---------------------------------------------------------------------------------------------------------------------
 ; INITIALIZATION
 ;---------------------------------------------------------------------------------------------------------------------
-initialization:         LDA #>main_jump_table   ; Initialize the high byte of the main state ptr to the high byte of 
+initialization:         SEI
+
+                        LDA #>main_jump_table   ; Initialize the high byte of the main state ptr to the high byte of 
                         STA main_state_ptr+1    ;    the main jump table address.  We only have to do this ONCE.
 
                         LDA #<splash_screen_state ; Set the current state to the address of the splash screen handler.
                         STA main_state_ptr      ;
 
+                        LDA #1                  ; "We are here!"
+                        STA $8000               ;
+                        ;RTS
 
 ;---------------------------------------------------------------------------------------------------------------------
 ; SERVICE LOOP
@@ -62,22 +68,76 @@ service_loop:           LDA #0                  ; Initialize update_frame_size t
 
                         JMP (main_state_ptr)    ; Jump to the current main state handler.
 
-wait_vblank_begin:      ; Wait for VBLANK begin
+wait_vblank_begin:      LDA $E840               ; Read VIA Port B
+                        AND #$20                ; Mask bit 5 (%00100000)
+                        BNE wait_vblank_begin   ; If 1, VBLANK hasn't started, loop back
 
                         LDA #$20                ; Add an RTS instruction to the end of the update frame routine.
                         STA update_frame_size   ;
                         JSR update_frame        ; Update the video frame.
 
-wait_vblank_end:        ; Wait for VBLANK end
-
                         JMP service_loop        ; Next frame.
 
+;---------------------------------------------------------------------------------------------------------------------
+; DRAW SHIELD LAYER
+;---------------------------------------------------------------------------------------------------------------------
+; A                     character to draw
+; temp_ptr              address of first char to draw *plus 40*
+;---------------------------------------------------------------------------------------------------------------------
+draw_shield_layer:      
+                        LDY #$28                ;
+shield_loop1:           DEY                     ;
+                        STA (<temp_ptr),Y       ;
+                        DEY                     ;
+                        STA (<temp_ptr),Y       ;
+                        DEY                     ;
+                        STA (<temp_ptr),Y       ;
+                        DEY                     ;
+                        STA (<temp_ptr),Y       ;
+                        BNE shield_loop1        ;
 
+                        RTS
 ;---------------------------------------------------------------------------------------------------------------------
 ; SPLASH SCREEN STATE HANDLER
 ;---------------------------------------------------------------------------------------------------------------------
-splash_screen:          NOP
-                        NOP
+splash_screen:          LDA #$93                ; Clear the screen.
+                        JSR $FFD2               ;
+
+                        LDA #$81                ;
+                        STA temp_ptr+1          ;
+
+                        LDA #$90                ; Draw top shield layer.
+                        STA temp_ptr            ;
+                        LDA #$BA                ; 7F?
+                        JSR draw_shield_layer   ;
+
+                        LDA #$B8                ; Draw middle shield layer.
+                        STA temp_ptr            ;
+                        LDA #$66                ;
+                        JSR draw_shield_layer   ;
+
+                        LDA #$E0                ; Draw bottom shield layer.
+                        STA temp_ptr            ;
+                        LDA #$78                ; E8?
+                        JSR draw_shield_layer   ;
+
+                        JMP wait_vblank_begin
+
+draw_base:              LDA #$70
+                        STA $83AB
+                        LDA #$5B                ; 71?
+                        STA $83AC
+                        LDA #$6E
+                        STA $83AD
+                        LDA #$A0                ; E8?
+                        STA $83D3
+                        LDA #$A0
+                        STA $83D4
+                        LDA #$A0
+                        STA $83D5
+                        RTS
+
+                        RTS
                         JMP service_loop        ; Return to the service loop.
 
 ;---------------------------------------------------------------------------------------------------------------------
